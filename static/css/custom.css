@@ -1,0 +1,152 @@
+/* Glassmorphism and Premium Styling */
+:root {
+    --primary-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+    --bg-dark: #0f172a;
+    --card-bg: rgba(30, 41, 59, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.125);
+}
+
+body {
+    background-color: var(--bg-dark);
+    background-image: 
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.15) 0px, transparent 50%);
+    background-attachment: fixed;
+    font-family: 'Outfit', 'Inter', -apple-system, sans-serif;
+    color: #e2e8f0;
+}
+
+/* Glass Card */
+.card {
+    background: var(--card-bg) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 1rem;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.45);
+}
+
+.card-header {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-bottom: 1px solid var(--glass-border) !important;
+    border-top-left-radius: 1rem !important;
+    border-top-right-radius: 1rem !important;
+    padding: 1.25rem;
+}
+
+.card-header.bg-primary {
+    background: var(--primary-gradient) !important;
+}
+
+/* Button Styling */
+.btn-primary {
+    background: var(--primary-gradient);
+    border: none;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    padding: 0.6rem 1.5rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+    transform: scale(1.02);
+    filter: brightness(1.1);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Code blocks */
+pre {
+    border-radius: 0.75rem;
+    background-color: rgba(15, 23, 42, 0.8) !important;
+    border: 1px solid var(--glass-border);
+    padding: 1.25rem;
+}
+
+pre code {
+    color: #94a3b8;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+}
+
+/* Badge styling */
+.badge {
+    border-radius: 2rem;
+    padding: 0.5em 1em;
+    font-weight: 600;
+}
+
+/* Custom Table */
+.table {
+    border-collapse: separate;
+    border-spacing: 0 0.5rem;
+    color: #cbd5e1;
+}
+
+.table tr {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 0.5rem;
+}
+
+.table td, .table th {
+    padding: 1rem;
+    vertical-align: middle;
+    border: none;
+}
+
+/* Sidebar module tabs */
+.list-group-item {
+    background: transparent !important;
+    color: #94a3b8 !important;
+    border: none !important;
+    margin-bottom: 0.25rem;
+    border-radius: 0.5rem !important;
+    transition: all 0.2s ease;
+}
+
+.list-group-item:hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: #fff !important;
+}
+
+.list-group-item.active {
+    background: var(--primary-gradient) !important;
+    color: #fff !important;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+/* Accordions */
+.accordion-item {
+    background: transparent !important;
+    border: 1px solid var(--glass-border) !important;
+    margin-bottom: 0.5rem;
+    border-radius: 0.5rem !important;
+    overflow: hidden;
+}
+
+.accordion-button {
+    background: rgba(255, 255, 255, 0.03) !important;
+    color: #cbd5e1 !important;
+}
+
+.accordion-button:not(.collapsed) {
+    background: rgba(99, 102, 241, 0.1) !important;
+    color: #818cf8 !important;
+}
+
+/* Nav */
+.navbar {
+    background: rgba(15, 23, 42, 0.8) !important;
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--glass-border);
+}
+
+/* Footer */
+.footer {
+    background: rgba(15, 23, 42, 0.95);
+    border-top: 1px solid var(--glass-border);
+}

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xtrakt - Narrative Parser for Godot</title>
+    <link rel="stylesheet" href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/static/css/custom.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-file-earmark-text me-2"></i>
+                Xtrakt
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#helpModal">Help</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            <i class="bi bi-file-earmark-text me-2"></i>
+                            Narrative Parser for Godot
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text lead">
+                            Upload a narrative file to extract structured dialogue and story elements.
+                        </p>
+
+                        {% with messages = get_flashed_messages(with_categories=true) %}
+                            {% if messages %}
+                                {% for category, message in messages %}
+                                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        {% endwith %}
+
+                        <form action="/upload" method="post" enctype="multipart/form-data" class="mt-4">
+                            <div class="mb-3">
+                                <label for="file" class="form-label">Select a Markdown file</label>
+                                <input type="file" class="form-control" id="file" name="file" accept=".md,.txt,.markdown" required>
+                                <div class="form-text">Upload a narrative text or markdown file.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Processing Mode</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="mode" id="modePipeline" value="pipeline" checked>
+                                    <label class="form-check-label" for="modePipeline">
+                                        Pipeline (processes with all modules in sequence)
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="mode" id="modeDirect" value="direct">
+                                    <label class="form-check-label" for="modeDirect">
+                                        Direct (select specific modules below)
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="mb-3" id="modulesSection" style="display: none;">
+                                <label class="form-label">Select Modules</label>
+                                <input type="text" class="form-control" name="modules" value="metadata,dialogue,flags" 
+                                       placeholder="comma-separated list of modules">
+                                <div class="form-text">Available modules: metadata, dialogue, flags</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Options</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="debug" id="debugOption">
+                                    <label class="form-check-label" for="debugOption">
+                                        Debug Mode (detailed logging)
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="profile" id="profileOption">
+                                    <label class="form-check-label" for="profileOption">
+                                        Profile Mode (performance timing)
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="validate" id="validateOption">
+                                    <label class="form-check-label" for="validateOption">
+                                        Validate (check against schemas)
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-upload me-2"></i>
+                                    Upload & Process
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card-footer">
+                        <div class="small text-muted">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Supported formats: .md, .txt, .markdown
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-4 shadow-sm">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-lightbulb me-2"></i>
+                            Quick Reference
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <h6>Special Annotations</h6>
+                        <p>You can use these annotations in your narrative file:</p>
+                        <ul class="list-group mb-3">
+                            <li class="list-group-item"><code>@characters: Name1, Name2, Name3</code></li>
+                            <li class="list-group-item"><code>@location: Place Name</code></li>
+                            <li class="list-group-item"><code>@flag: flag_name=value</code></li>
+                            <li class="list-group-item"><code>@decision: choice_name: option1, option2</code></li>
+                            <li class="list-group-item"><code>@state: character_name: happy</code></li>
+                            <li class="list-group-item"><code>@summary: Brief description of the scene</code></li>
+                        </ul>
+                        <p>The parser will also extract dialogue automatically from common patterns like:</p>
+                        <ul class="list-group">
+                            <li class="list-group-item"><code>"This is dialogue," said Character.</code></li>
+                            <li class="list-group-item"><code>Character said, "This is dialogue."</code></li>
+                            <li class="list-group-item"><code>"This is dialogue," Character replied.</code></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div class="modal fade" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="helpModalLabel">Help & Documentation</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h5>About Xtrakt</h5>
+                    <p>
+                        Xtrakt is a narrative parsing system designed for game developers using the Godot engine.
+                        It extracts structured dialogue, characters, and story elements from natural prose.
+                    </p>
+
+                    <h5>Processor Modules</h5>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Module</th>
+                                    <th>Description</th>
+                                    <th>Output</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>metadata</code></td>
+                                    <td>Extracts basic story information</td>
+                                    <td>Title, characters, locations, tags</td>
+                                </tr>
+                                <tr>
+                                    <td><code>dialogue</code></td>
+                                    <td>Extracts dialogue with speaker attribution</td>
+                                    <td>Dialogue lines, conversations, emotions</td>
+                                </tr>
+                                <tr>
+                                    <td><code>flags</code></td>
+                                    <td>Extracts narrative flags and state changes</td>
+                                    <td>Story flags, decisions, state changes</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h5>Processing Modes</h5>
+                    <ul>
+                        <li><strong>Pipeline:</strong> Runs all modules in sequence, passing data between them</li>
+                        <li><strong>Direct:</strong> Runs only the specified modules independently</li>
+                    </ul>
+
+                    <h5>Options</h5>
+                    <ul>
+                        <li><strong>Debug:</strong> Enables detailed logging for troubleshooting</li>
+                        <li><strong>Profile:</strong> Shows timing information for performance analysis</li>
+                        <li><strong>Validate:</strong> Validates outputs against JSON schemas</li>
+                    </ul>
+
+                    <h5>Output Formats</h5>
+                    <p>
+                        Each module generates outputs in both JSON and CSV formats:
+                    </p>
+                    <ul>
+                        <li><strong>JSON:</strong> Complete structured data (main output)</li>
+                        <li><strong>CSV:</strong> Tabular data for list elements (for QA/debugging)</li>
+                    </ul>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer mt-5 py-3 bg-dark">
+        <div class="container text-center">
+            <span class="text-muted">Xtrakt Narrative Parser | <a href="https://github.com/example/xtrakt" class="text-muted">GitHub</a></span>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
